@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESERVECTRL — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+
+    body {
+      background-color: #070B14;
+      color: #E5F4FF;
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(125,249,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125,249,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Scanlines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.012) 2px, rgba(0,0,0,0.012) 4px
+      );
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    .login-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      padding: 1.5rem;
+    }
+
+    .login-card {
+      background: #111827;
+      border: 1px solid rgba(125,249,255,0.12);
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      animation: fade-in-up 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    /* Top glow accent */
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 15%; right: 15%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(125,249,255,0.65), transparent);
+    }
+
+    /* Subtle corner glows */
+    .login-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(125,249,255,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .login-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #7DF9FF;
+      letter-spacing: 0.2em;
+      text-align: center;
+      text-shadow: 0 0 30px rgba(125,249,255,0.5), 0 0 60px rgba(125,249,255,0.2);
+      margin-bottom: 0.35rem;
+      animation: logo-pulse 3s ease-in-out infinite;
+    }
+    .login-logo .accent { color: #4CC9F0; }
+
+    .login-subtitle {
+      text-align: center;
+      font-size: 0.57rem;
+      letter-spacing: 0.3em;
+      color: #94A3B8;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .login-divider {
+      height: 1px;
+      background: rgba(125,249,255,0.07);
+      margin-bottom: 1.75rem;
+    }
+
+    .login-field { margin-bottom: 1.1rem; }
+
+    .login-label {
+      display: block;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: #94A3B8;
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+    }
+
+    .login-input {
+      width: 100%;
+      background: rgba(7,11,20,0.8);
+      border: 1px solid rgba(125,249,255,0.14);
+      border-radius: 6px;
+      color: #E5F4FF;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      letter-spacing: 0.04em;
+    }
+    .login-input:focus {
+      border-color: rgba(125,249,255,0.45);
+      box-shadow: 0 0 0 3px rgba(125,249,255,0.07), 0 0 20px rgba(125,249,255,0.08);
+    }
+    .login-input::placeholder { color: rgba(148,163,184,0.35); }
+    .login-input.shake { animation: input-shake 0.35s ease; }
+
+    .login-error {
+      display: none;
+      background: rgba(255,77,109,0.08);
+      border: 1px solid rgba(255,77,109,0.28);
+      border-radius: 6px;
+      padding: 0.6rem 0.875rem;
+      font-size: 0.66rem;
+      color: #FF4D6D;
+      letter-spacing: 0.08em;
+      text-align: center;
+      margin-bottom: 1.1rem;
+    }
+    .login-error.visible { display: block; }
+
+    .login-btn {
+      width: 100%;
+      background: rgba(125,249,255,0.07);
+      border: 1px solid rgba(125,249,255,0.3);
+      border-radius: 6px;
+      color: #7DF9FF;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+      margin-top: 0.5rem;
+    }
+    .login-btn:hover {
+      background: rgba(125,249,255,0.13);
+      box-shadow: 0 0 24px rgba(125,249,255,0.18), inset 0 0 20px rgba(125,249,255,0.04);
+    }
+    .login-btn:active { transform: translateY(1px); }
+    .login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .login-footer {
+      text-align: center;
+      font-size: 0.56rem;
+      color: rgba(148,163,184,0.28);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 1.75rem;
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes logo-pulse {
+      0%,100% { text-shadow: 0 0 20px rgba(125,249,255,0.4); }
+      50%      { text-shadow: 0 0 50px rgba(125,249,255,0.75), 0 0 80px rgba(125,249,255,0.2); }
+    }
+    @keyframes input-shake {
+      0%,100% { transform: translateX(0); }
+      20%     { transform: translateX(-7px); }
+      60%     { transform: translateX(7px); }
+      80%     { transform: translateX(-4px); }
+    }
+
+    @media (max-width: 480px) {
+      .login-card { padding: 2rem 1.25rem; }
+      .login-logo { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">RESERVE<span class="accent">CTRL</span></div>
+    <div class="login-subtitle">Mission Control · Access Terminal</div>
+    <div class="login-divider"></div>
+
+    <div class="login-field">
+      <label class="login-label" for="login-user">Operator ID</label>
+      <input id="login-user" class="login-input" type="text"
+             placeholder="Enter username" autocomplete="username" spellcheck="false">
+    </div>
+    <div class="login-field">
+      <label class="login-label" for="login-pass">Access Code</label>
+      <input id="login-pass" class="login-input" type="password"
+             placeholder="Enter password" autocomplete="current-password">
+    </div>
+
+    <div class="login-error" id="login-error">INVALID CREDENTIALS — ACCESS DENIED</div>
+    <button class="login-btn" id="login-btn">Authenticate</button>
+
+    <div class="login-footer">Darna Surf · Authorized Personnel Only</div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+  // Already logged in — send to the correct home for this role
+  if (authIsLoggedIn()) {
+    var dest = authGetCurrentRole() === 'admin' ? 'index.html' : 'weekly-operations.html';
+    window.location.replace(dest);
+  }
+
+  var loginUserEl  = document.getElementById('login-user');
+  var loginPassEl  = document.getElementById('login-pass');
+  var loginBtnEl   = document.getElementById('login-btn');
+  var loginErrorEl = document.getElementById('login-error');
+
+  function showError(msg) {
+    loginErrorEl.textContent = msg;
+    loginErrorEl.classList.add('visible');
+    [loginUserEl, loginPassEl].forEach(function(el) {
+      el.classList.add('shake');
+      el.addEventListener('animationend', function rem() {
+        el.classList.remove('shake');
+        el.removeEventListener('animationend', rem);
+      });
+    });
+  }
+
+  function doLogin() {
+    var user = loginUserEl.value.trim();
+    var pass = loginPassEl.value;
+
+    if (!user || !pass) {
+      showError('OPERATOR ID AND ACCESS CODE REQUIRED');
+      return;
+    }
+
+    loginBtnEl.disabled = true;
+    loginBtnEl.textContent = 'VERIFYING...';
+
+    // Brief delay for UX feedback
+    setTimeout(function () {
+      if (authLogin(user, pass)) {
+        loginBtnEl.textContent = 'ACCESS GRANTED';
+        var dest = authGetCurrentRole() === 'admin' ? 'index.html' : 'weekly-operations.html';
+        window.location.replace(dest);
+      } else {
+        showError('INVALID CREDENTIALS — ACCESS DENIED');
+        loginBtnEl.disabled = false;
+        loginBtnEl.textContent = 'Authenticate';
+      }
+    }, 350);
+  }
+
+  loginBtnEl.addEventListener('click', doLogin);
+
+  // Tab from username to password; Enter in password submits
+  loginUserEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') loginPassEl.focus();
+  });
+  loginPassEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  // Clear error as soon as the user starts correcting input
+  [loginUserEl, loginPassEl].forEach(function (el) {
+    el.addEventListener('input', function () {
+      loginErrorEl.classList.remove('visible');
+    });
+  });
+
+  // Focus username on load
+  loginUserEl.focus();
+</script>
+</body>
+</html>

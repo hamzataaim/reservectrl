@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESERVECTRL — Marketing Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <script>(function(){var t=localStorage.getItem('reservectrl_theme_v1')||'scandi';document.documentElement.setAttribute('data-theme',t);}());</script>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* ── Marketing Analytics — page-specific styles ─── */
+
+    .mkt-section-label {
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    /* KPI grid — 4 cards */
+    .mkt-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    @media (max-width: 1100px) { .mkt-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width:  480px) { .mkt-kpi-grid { grid-template-columns: 1fr 1fr; } }
+
+    .roas-value { color: var(--success) !important; text-shadow: 0 0 10px rgba(0,255,136,0.4); }
+
+    /* Panel */
+    .mkt-panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(125,249,255,0.07);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      animation: fade-in-up 0.4s ease forwards;
+      opacity: 0;
+    }
+    .mkt-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid rgba(125,249,255,0.06);
+    }
+    .mkt-panel-title {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+    .mkt-panel-meta {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    .mkt-panel-body {
+      padding: 1.2rem 1.4rem;
+    }
+    .mkt-panel-body canvas { display: block; }
+
+    /* Country layout: chart left, table right */
+    .mkt-country-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 900px) { .mkt-country-layout { grid-template-columns: 1fr; } }
+
+    /* Package analytics — 3 sub-panels */
+    .mkt-pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 900px) { .mkt-pkg-grid { grid-template-columns: 1fr; } }
+
+    /* Package list */
+    .pkg-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .pkg-list-item { display: flex; align-items: center; gap: 0.75rem; }
+    .pkg-list-name {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-primary);
+      width: 110px;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pkg-list-bar-wrap {
+      flex: 1;
+      height: 4px;
+      background: rgba(125,249,255,0.06);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .pkg-list-bar { height: 100%; border-radius: 2px; }
+    .pkg-list-val {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      min-width: 60px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Monthly performance table */
+    .mkt-table-wrap {
+      background: var(--bg-panel);
+      border: 1px solid rgba(125,249,255,0.07);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      animation: fade-in-up 0.4s ease 0.1s forwards;
+      opacity: 0;
+    }
+    .mkt-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .mkt-table { width: 100%; border-collapse: collapse; }
+    .mkt-table thead tr {
+      background: rgba(125,249,255,0.04);
+      border-bottom: 1px solid rgba(125,249,255,0.1);
+    }
+    .mkt-table th {
+      padding: 0.9rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .mkt-table th:not(:first-child) { text-align: right; }
+    .mkt-table td {
+      padding: 0.85rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      border-bottom: 1px solid rgba(125,249,255,0.04);
+      white-space: nowrap;
+    }
+    .mkt-table td:not(:first-child) { text-align: right; }
+    .mkt-table tbody tr:last-child td { border-bottom: none; }
+    .mkt-table tbody tr:hover { background: rgba(125,249,255,0.02); }
+
+    .mkt-row-current { background: rgba(125,249,255,0.04) !important; border-left: 2px solid var(--accent-primary); }
+    .mkt-row-empty td { opacity: 0.35; }
+    .mkt-row-total {
+      border-top: 1px solid rgba(125,249,255,0.15) !important;
+      background: rgba(125,249,255,0.03) !important;
+    }
+    .mkt-row-total td { font-weight: bold; color: var(--text-primary) !important; border-bottom: none !important; }
+    .mkt-row-total td:first-child {
+      color: var(--accent-primary) !important;
+      font-family: var(--font-display) !important;
+      font-size: 0.72rem !important;
+      letter-spacing: 0.12em;
+    }
+    .mkt-cell-month { color: var(--text-muted); letter-spacing: 0.06em; }
+    .mkt-cell-now {
+      color: var(--accent-primary) !important;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(125,249,255,0.4);
+    }
+
+    /* Charts grid — 3 charts, last spans full width */
+    .mkt-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .mkt-charts-grid .mkt-panel:last-child { grid-column: 1 / -1; }
+    @media (max-width: 900px) {
+      .mkt-charts-grid { grid-template-columns: 1fr; }
+      .mkt-charts-grid .mkt-panel:last-child { grid-column: 1; }
+    }
+
+    /* Top 5 */
+    .top5-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .top5-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1.2rem;
+      border-radius: var(--radius-md);
+      background: rgba(125,249,255,0.02);
+      border: 1px solid rgba(125,249,255,0.05);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .top5-item:hover { background: rgba(125,249,255,0.05); border-color: rgba(125,249,255,0.12); }
+    .top5-rank {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--accent-primary);
+      min-width: 24px;
+      text-align: center;
+      text-shadow: var(--glow-primary);
+    }
+    .top5-rank.gold   { color: #FFD700; text-shadow: 0 0 10px rgba(255,215,0,0.45); }
+    .top5-rank.silver { color: #C0C0C0; text-shadow: 0 0 10px rgba(192,192,192,0.35); }
+    .top5-rank.bronze { color: #CD7F32; text-shadow: 0 0 10px rgba(205,127,50,0.35); }
+    .top5-name { flex: 1; font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-primary); }
+    .top5-stats { display: flex; gap: 1.5rem; align-items: center; }
+    .top5-stat { text-align: right; }
+    .top5-stat-val { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-primary); }
+    .top5-stat-lbl { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+    @media (max-width: 600px) { .top5-stats { gap: 0.75rem; } .top5-stat-val { font-size: 0.72rem; } }
+
+    /* Year nav */
+    .mkt-year-nav { display: flex; align-items: center; gap: 1rem; }
+    .mkt-year-label {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--accent-primary);
+      letter-spacing: 0.15em;
+      min-width: 60px;
+      text-align: center;
+      text-shadow: var(--glow-primary);
+    }
+
+    .mkt-empty {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* No margin-bottom on last panel in a grid */
+    .mkt-country-layout .mkt-panel,
+    .mkt-pkg-grid .mkt-panel,
+    .mkt-charts-grid .mkt-panel { margin-bottom: 0; }
+
+    @media (max-width: 768px) {
+      .mkt-panel-body { padding: 0.875rem; }
+      .mkt-panel-header { padding: 0.875rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loading-logo">RESERVECTRL</div>
+  <div class="loading-tagline">Marketing Analytics · Intelligence Layer</div>
+  <div class="loading-bar-track">
+    <div class="loading-bar-fill" id="loading-bar-fill"></div>
+  </div>
+  <div class="loading-status" id="loading-status">STANDBY...</div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="app-shell">
+  <aside id="app-sidebar" class="app-sidebar"></aside>
+  <div class="app-content-wrapper">
+    <header id="app-header" class="app-header"></header>
+
+    <main class="app-main">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-title-block">
+          <h1 class="page-title">Marketing Analytics</h1>
+          <p class="page-subtitle">Ad spend · ROI · Country and package performance</p>
+        </div>
+        <div class="mkt-year-nav">
+          <button id="mkt-prev-year" class="btn btn-ghost btn-icon" title="Previous year">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 4l-6 6 6 6"/></svg>
+          </button>
+          <div class="mkt-year-label" id="mkt-year-label">—</div>
+          <button id="mkt-next-year" class="btn btn-ghost btn-icon" title="Next year">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── SECTION 1: KPI Cards ──────────────────────────── -->
+      <div class="mkt-kpi-grid">
+
+        <div class="stat-card" style="animation-delay:0.05s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>Ad Spend</div>
+            <div class="stat-icon-wrap red">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h16l-2 9H4L2 3zM4 12l-1 5h14l-1-5M10 7v3M7 7v2M13 7v2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix" style="color:var(--danger)">€</span><span id="kpi-adspend">—</span></div>
+          <div class="stat-sub" id="kpi-campaigns-sub" style="color:var(--text-muted)">— entries</div>
+        </div>
+
+        <div class="stat-card" style="animation-delay:0.08s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>Revenue</div>
+            <div class="stat-icon-wrap green">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3v14M13.5 6.5H8.25A2.25 2.25 0 006 8.75c0 1.24 1.01 2.25 2.25 2.25h3.5A2.25 2.25 0 0114 13.25 2.25 2.25 0 0111.75 15.5H6.5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix">€</span><span id="kpi-revenue">—</span></div>
+          <div class="stat-sub">All bookings</div>
+        </div>
+
+        <div class="stat-card" style="animation-delay:0.11s">
+          <div class="stat-card-top">
+            <div class="stat-label">Cost<br>per Guest</div>
+            <div class="stat-icon-wrap yellow">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="6" r="3"/><path d="M2 18c0-3.31 2.69-6 6-6"/>
+                <path d="M14 10l3 3M17 10l-3 3" stroke-width="1.4"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix" style="color:var(--warning)">€</span><span id="kpi-cpg">—</span></div>
+          <div class="stat-sub" style="color:var(--text-muted)">Ad spend ÷ guests</div>
+        </div>
+
+        <div class="stat-card" style="animation-delay:0.14s">
+          <div class="stat-card-top">
+            <div class="stat-label">ROAS</div>
+            <div class="stat-icon-wrap cyan">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="2 13 6 8 10 11 14 5 18 9"/>
+                <line x1="2" y1="17" x2="18" y2="17"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value roas-value" id="kpi-roas">—</div>
+          <div class="stat-sub">Revenue ÷ ad spend</div>
+        </div>
+
+      </div>
+
+      <div class="hud-line-h" style="margin:1rem 0 1.5rem"></div>
+
+      <!-- ── SECTION 2: Country Analytics ──────────────────── -->
+      <div class="mkt-section-label">Country Analytics · Guests by Origin</div>
+      <div class="mkt-country-layout">
+
+        <div class="mkt-panel" style="animation-delay:0.05s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Guests by Country</div>
+            <div class="mkt-panel-meta" id="country-chart-meta"></div>
+          </div>
+          <div class="mkt-panel-body" style="padding-bottom:1.4rem">
+            <canvas id="chart-country"></canvas>
+          </div>
+        </div>
+
+        <div class="mkt-panel" style="animation-delay:0.10s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Country Breakdown</div>
+          </div>
+          <div class="mkt-table-scroll">
+            <table class="mkt-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left">Country</th>
+                  <th>Bookings</th>
+                  <th>Guests</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="country-tbody">
+                <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── SECTION 3: Package Analytics ──────────────────── -->
+      <div class="mkt-section-label">Package Analytics · Performance by Package</div>
+      <div class="mkt-pkg-grid">
+
+        <div class="mkt-panel" style="animation-delay:0.05s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Bookings</div>
+            <div class="mkt-panel-meta">per package</div>
+          </div>
+          <div class="mkt-panel-body">
+            <div class="pkg-list" id="pkg-bookings-list">
+              <div class="mkt-empty">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mkt-panel" style="animation-delay:0.10s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Guests</div>
+            <div class="mkt-panel-meta">per package</div>
+          </div>
+          <div class="mkt-panel-body">
+            <div class="pkg-list" id="pkg-guests-list">
+              <div class="mkt-empty">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mkt-panel" style="animation-delay:0.15s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Revenue</div>
+            <div class="mkt-panel-meta">per package</div>
+          </div>
+          <div class="mkt-panel-body">
+            <div class="pkg-list" id="pkg-revenue-list">
+              <div class="mkt-empty">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="hud-line-h" style="margin:0.5rem 0 1.5rem"></div>
+
+      <!-- ── SECTION 4: Monthly Performance Table ──────────── -->
+      <div class="mkt-section-label">Monthly Marketing Performance · <span id="mkt-year-table-label" style="color:var(--accent-primary)">—</span></div>
+      <div class="mkt-table-wrap">
+        <div class="mkt-table-scroll">
+          <table class="mkt-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;min-width:110px">Month</th>
+                <th>Ad Spend</th>
+                <th>Guests</th>
+                <th>Revenue</th>
+                <th>Cost / Guest</th>
+                <th>ROAS</th>
+              </tr>
+            </thead>
+            <tbody id="mkt-monthly-tbody">
+              <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:3rem">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5: Top Markets ──────────────────────────── -->
+      <div class="mkt-section-label">Top Markets · By Revenue</div>
+      <div class="mkt-panel" style="animation-delay:0.05s">
+        <div class="mkt-panel-header">
+          <div class="mkt-panel-title">Top 5 Countries by Revenue</div>
+          <div class="mkt-panel-meta">All time</div>
+        </div>
+        <div class="mkt-panel-body">
+          <div class="top5-list" id="top5-list">
+            <div class="mkt-empty">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 6: Marketing Charts ────────────────────── -->
+      <div class="mkt-section-label">Performance Charts · <span id="mkt-year-charts-label" style="color:var(--accent-primary)">—</span></div>
+      <div class="mkt-charts-grid">
+
+        <div class="mkt-panel" style="animation-delay:0.05s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Revenue by Month</div>
+            <div class="mkt-panel-meta">line chart</div>
+          </div>
+          <div class="mkt-panel-body">
+            <canvas id="chart-revenue-month" data-height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="mkt-panel" style="animation-delay:0.10s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Guests by Month</div>
+            <div class="mkt-panel-meta">bar chart</div>
+          </div>
+          <div class="mkt-panel-body">
+            <canvas id="chart-guests-month" data-height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="mkt-panel" style="animation-delay:0.15s">
+          <div class="mkt-panel-header">
+            <div class="mkt-panel-title">Ad Spend vs Revenue</div>
+            <div class="mkt-panel-meta">dual-line chart</div>
+          </div>
+          <div class="mkt-panel-body">
+            <canvas id="chart-spend-vs-revenue" data-height="220"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+<script src="js/google-sheets.js"></script>
+<script src="js/app.js"></script>
+<script src="js/marketing.js"></script>
+
+</body>
+</html>

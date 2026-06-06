@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESERVECTRL — Weekly Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <script>(function(){var t=localStorage.getItem('reservectrl_theme_v1')||'scandi';document.documentElement.setAttribute('data-theme',t);}());</script>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* ── Weekly Operations — page-specific styles ─── */
+
+    /* ── Filter Bar ─────────────────────────────────── */
+    .wo-filter-bar {
+      background: var(--bg-panel);
+      border: 1px solid rgba(125,249,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      animation: fade-in-up 0.35s ease forwards;
+      opacity: 0;
+    }
+
+    .wo-filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .wo-filter-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .wo-filter-inputs {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .wo-date-input {
+      width: 155px !important;
+      padding: 0.42rem 0.7rem !important;
+      font-size: 0.78rem !important;
+      color-scheme: dark;
+    }
+
+    .wo-filter-sep {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+
+    .wo-period-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent-primary);
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 12px rgba(125,249,255,0.3);
+      padding: 0.35rem 0.85rem;
+      border: 1px solid rgba(125,249,255,0.15);
+      border-radius: var(--radius-sm);
+      background: rgba(125,249,255,0.04);
+      white-space: nowrap;
+      align-self: flex-end;
+    }
+
+    @media (max-width: 768px) {
+      .wo-filter-bar { flex-direction: column; align-items: flex-start; }
+      .wo-period-badge { align-self: flex-start; }
+      .wo-date-input { width: 140px !important; }
+    }
+
+    /* ── KPI Grid — 3 columns ────────────────────────── */
+    .wo-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    @media (max-width: 900px)  { .wo-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px)  { .wo-kpi-grid { grid-template-columns: 1fr 1fr; } }
+
+    /* ── Section panels ──────────────────────────────── */
+    .wo-panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(125,249,255,0.07);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      animation: fade-in-up 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .wo-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid rgba(125,249,255,0.06);
+    }
+
+    .wo-panel-title {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+
+    .wo-panel-meta {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Tables ─────────────────────────────────────── */
+    .wo-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    .wo-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .wo-table thead tr {
+      background: rgba(125,249,255,0.025);
+      border-bottom: 1px solid rgba(125,249,255,0.06);
+    }
+
+    .wo-table th {
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .wo-table td {
+      padding: 0.82rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      border-bottom: 1px solid rgba(125,249,255,0.04);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .wo-table tbody tr:last-child td { border-bottom: none; }
+    .wo-table tbody tr:hover { background: rgba(125,249,255,0.03); }
+    .wo-table th.right, .wo-table td.right { text-align: right; }
+    .wo-table th.center, .wo-table td.center { text-align: center; }
+
+    /* ── Chart wrapper ───────────────────────────────── */
+    .wo-chart-body {
+      padding: 1.25rem 1.4rem 1.4rem;
+    }
+
+    .wo-chart-body canvas { display: block; }
+
+    /* ── Empty state ─────────────────────────────────── */
+    .wo-empty {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Arrivals highlight (upcoming) ───────────────── */
+    .wo-table tbody tr.row-upcoming td:first-child {
+      box-shadow: inset 3px 0 0 var(--success);
+    }
+
+    /* ── Outstanding balance danger glow ─────────────── */
+    .wo-bal-warn { color: var(--warning) !important; }
+    .wo-bal-ok   { color: var(--success) !important; }
+
+    /* ── Animation stagger ───────────────────────────── */
+    .wo-panel:nth-child(1) { animation-delay: 0.04s; }
+    .wo-panel:nth-child(2) { animation-delay: 0.08s; }
+    .wo-panel:nth-child(3) { animation-delay: 0.12s; }
+    .wo-panel:nth-child(4) { animation-delay: 0.16s; }
+    .wo-panel:nth-child(5) { animation-delay: 0.20s; }
+
+    @media (max-width: 768px) {
+      .wo-panel-header { padding: 0.875rem 1rem; }
+      .wo-chart-body   { padding: 0.875rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loading-logo">RESERVECTRL</div>
+  <div class="loading-tagline">Weekly Operations · Operational Overview</div>
+  <div class="loading-bar-track">
+    <div class="loading-bar-fill" id="loading-bar-fill"></div>
+  </div>
+  <div class="loading-status" id="loading-status">STANDBY...</div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="app-shell">
+  <aside id="app-sidebar" class="app-sidebar"></aside>
+  <div class="app-content-wrapper">
+    <header id="app-header" class="app-header"></header>
+
+    <main class="app-main">
+
+      <!-- Page Header -->
+      <div class="page-header" style="margin-bottom:1.25rem">
+        <div class="page-title-block">
+          <h1 class="page-title">Weekly Operations</h1>
+          <p class="page-subtitle">Arrivals · Departures · In-house · Occupancy overview</p>
+        </div>
+      </div>
+
+      <!-- ── FILTER BAR ──────────────────────────────── -->
+      <div class="wo-filter-bar">
+        <div class="wo-filter-group">
+          <div class="wo-filter-label">Date Range</div>
+          <div class="wo-filter-inputs">
+            <input type="date" id="wo-start" class="form-control wo-date-input">
+            <span class="wo-filter-sep">→</span>
+            <input type="date" id="wo-end"   class="form-control wo-date-input">
+            <button id="wo-apply" class="btn btn-primary">
+              <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/>
+              </svg>
+              Apply
+            </button>
+          </div>
+        </div>
+        <div class="wo-period-badge" id="wo-period-badge">—</div>
+      </div>
+
+      <!-- ── KPI CARDS ──────────────────────────────── -->
+      <div class="wo-kpi-grid">
+
+        <!-- Arrivals -->
+        <div class="stat-card" style="animation-delay:0.04s">
+          <div class="stat-card-top">
+            <div class="stat-label">Arrivals</div>
+            <div class="stat-icon-wrap cyan">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="16" height="14" rx="1"/>
+                <path d="M2 8h16M6 3V1M14 3V1M10 12v3M8.5 13.5l1.5 1.5 1.5-1.5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="wo-arrivals">—</div>
+          <div class="stat-sub">Check-ins in period</div>
+        </div>
+
+        <!-- Departures -->
+        <div class="stat-card" style="animation-delay:0.07s">
+          <div class="stat-card-top">
+            <div class="stat-label">Departures</div>
+            <div class="stat-icon-wrap blue">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="16" height="14" rx="1"/>
+                <path d="M2 8h16M6 3V1M14 3V1M10 15v-3M8.5 13.5l1.5-1.5 1.5 1.5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="wo-departures">—</div>
+          <div class="stat-sub">Check-outs in period</div>
+        </div>
+
+        <!-- Guests Arriving -->
+        <div class="stat-card" style="animation-delay:0.10s">
+          <div class="stat-card-top">
+            <div class="stat-label">Guests<br>Arriving</div>
+            <div class="stat-icon-wrap green">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="6" r="3"/>
+                <path d="M2 18c0-3.31 2.69-6 6-6"/>
+                <path d="M14 10v5M11.5 12.5h5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="wo-guests-arr">—</div>
+          <div class="stat-sub">Total arriving</div>
+        </div>
+
+        <!-- Guests Leaving -->
+        <div class="stat-card" style="animation-delay:0.13s">
+          <div class="stat-card-top">
+            <div class="stat-label">Guests<br>Leaving</div>
+            <div class="stat-icon-wrap yellow">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="6" r="3"/>
+                <path d="M2 18c0-3.31 2.69-6 6-6"/>
+                <path d="M13 12l4 2-4 2M17 14h-5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="wo-guests-dep">—</div>
+          <div class="stat-sub">Total departing</div>
+        </div>
+
+        <!-- Revenue Expected -->
+        <div class="stat-card" style="animation-delay:0.16s">
+          <div class="stat-card-top">
+            <div class="stat-label">Revenue<br>Expected</div>
+            <div class="stat-icon-wrap green">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3v14M13.5 6.5H8.25A2.25 2.25 0 006 8.75c0 1.24 1.01 2.25 2.25 2.25h3.5A2.25 2.25 0 0114 13.25 2.25 2.25 0 0111.75 15.5H6.5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix">€</span><span id="wo-revenue">—</span></div>
+          <div class="stat-sub warn">Remaining balances</div>
+        </div>
+
+        <!-- Occupied Bed Nights -->
+        <div class="stat-card" style="animation-delay:0.19s">
+          <div class="stat-card-top">
+            <div class="stat-label">Occupied<br>Bed Nights</div>
+            <div class="stat-icon-wrap purple">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 14h16v3H2zM2 14V9a2 2 0 012-2h12a2 2 0 012 2v5M2 11h16M7 7V6a2 2 0 012-2h2a2 2 0 012 2v1"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="wo-bed-nights">—</div>
+          <div class="stat-sub">Guest nights in period</div>
+        </div>
+
+      </div>
+
+      <div class="hud-line-h" style="margin:1rem 0 1.5rem"></div>
+
+      <!-- ── ARRIVALS TABLE ─────────────────────────── -->
+      <div class="wo-panel">
+        <div class="wo-panel-header">
+          <div class="wo-panel-title">Arrivals</div>
+          <div class="wo-panel-meta" id="wo-arrivals-meta"></div>
+        </div>
+        <div class="wo-table-scroll">
+          <table class="wo-table">
+            <thead>
+              <tr>
+                <th>Check-In</th>
+                <th>Guest Name</th>
+                <th class="center">Guests</th>
+                <th>Package</th>
+                <th>Room Type</th>
+                <th>Contact</th>
+                <th class="right">Remaining Balance</th>
+              </tr>
+            </thead>
+            <tbody id="wo-arrivals-tbody">
+              <tr><td colspan="7"><div class="wo-empty">Loading...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── DEPARTURES TABLE ───────────────────────── -->
+      <div class="wo-panel">
+        <div class="wo-panel-header">
+          <div class="wo-panel-title">Departures</div>
+          <div class="wo-panel-meta" id="wo-departures-meta"></div>
+        </div>
+        <div class="wo-table-scroll">
+          <table class="wo-table">
+            <thead>
+              <tr>
+                <th>Check-Out</th>
+                <th>Guest Name</th>
+                <th class="center">Guests</th>
+                <th>Package</th>
+                <th>Room Type</th>
+              </tr>
+            </thead>
+            <tbody id="wo-departures-tbody">
+              <tr><td colspan="5"><div class="wo-empty">Loading...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── IN-HOUSE GUESTS ────────────────────────── -->
+      <div class="wo-panel">
+        <div class="wo-panel-header">
+          <div class="wo-panel-title">In-House Guests</div>
+          <div class="wo-panel-meta" id="wo-inhouse-meta">Staying any time during period</div>
+        </div>
+        <div class="wo-table-scroll">
+          <table class="wo-table">
+            <thead>
+              <tr>
+                <th>Guest Name</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th class="center">Guests</th>
+                <th>Room Type</th>
+              </tr>
+            </thead>
+            <tbody id="wo-inhouse-tbody">
+              <tr><td colspan="5"><div class="wo-empty">Loading...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── DAILY OCCUPANCY CHART ──────────────────── -->
+      <div class="wo-panel">
+        <div class="wo-panel-header">
+          <div class="wo-panel-title">Daily Occupancy</div>
+          <div class="wo-panel-meta">Guests staying per day</div>
+        </div>
+        <div class="wo-chart-body">
+          <canvas id="wo-occupancy-chart" data-height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- ── OUTSTANDING BALANCES ───────────────────── -->
+      <div class="wo-panel">
+        <div class="wo-panel-header">
+          <div class="wo-panel-title">Outstanding Balances</div>
+          <div class="wo-panel-meta" id="wo-outstanding-meta">Arrivals with balance due</div>
+        </div>
+        <div class="wo-table-scroll">
+          <table class="wo-table">
+            <thead>
+              <tr>
+                <th>Guest Name</th>
+                <th>Arrival Date</th>
+                <th class="right">Remaining Balance</th>
+              </tr>
+            </thead>
+            <tbody id="wo-outstanding-tbody">
+              <tr><td colspan="3"><div class="wo-empty">Loading...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+<script src="js/google-sheets.js"></script>
+<script src="js/app.js"></script>
+<script src="js/weekly-operations.js"></script>
+
+</body>
+</html>

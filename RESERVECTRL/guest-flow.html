@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESERVECTRL — Guest Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <script>(function(){var t=localStorage.getItem('reservectrl_theme_v1')||'scandi';document.documentElement.setAttribute('data-theme',t);}());</script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Guest Flow — single large chart card */
+    .gf-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(125,249,255,0.08);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      animation: fade-in-up 0.4s ease forwards;
+      opacity: 0;
+    }
+    .gf-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid rgba(125,249,255,0.06);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .gf-card-title {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+    .gf-legend { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+    @media (max-width: 600px) { .gf-legend { gap: 0.65rem; } }
+    .gf-legend-item { display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); letter-spacing: 0.06em; }
+    .gf-leg-line { width: 20px; height: 2px; border-radius: 2px; }
+    .gf-leg-line.guests { background: var(--accent-primary); box-shadow: 0 0 6px var(--accent-primary); }
+    .gf-leg-line.cap    { background: repeating-linear-gradient(90deg, var(--danger) 0 5px, transparent 5px 9px); }
+    .gf-leg-line.avg    { background: repeating-linear-gradient(90deg, var(--warning) 0 5px, transparent 5px 9px); }
+    .gf-leg-line.target { background: repeating-linear-gradient(90deg, var(--success) 0 5px, transparent 5px 9px); }
+
+    /* Chart area + tooltip overlay */
+    .gf-chart-wrap { position: relative; padding: 0.75rem 1rem 0.5rem; }
+    #gf-canvas { display: block; width: 100%; }
+
+    .gf-guide {
+      position: absolute; top: 0; width: 1px;
+      background: rgba(125,249,255,0.35);
+      pointer-events: none; opacity: 0; transition: opacity 0.1s ease;
+    }
+    .gf-tooltip {
+      position: absolute;
+      background: rgba(7,11,20,0.95);
+      border: 1px solid rgba(125,249,255,0.3);
+      border-radius: 6px;
+      padding: 0.5rem 0.7rem;
+      font-family: var(--font-mono);
+      pointer-events: none;
+      opacity: 0; transition: opacity 0.1s ease;
+      z-index: 10;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5), 0 0 16px rgba(125,249,255,0.1);
+      white-space: nowrap;
+    }
+    .gf-tt-date  { font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.2rem; }
+    .gf-tt-val   { font-size: 0.95rem; color: var(--accent-primary); }
+    .gf-tt-val .u { font-size: 0.65rem; color: var(--text-muted); }
+
+    .gf-empty {
+      text-align: center; padding: 4rem 2rem; color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 0.8rem;
+    }
+    .gf-empty .icon { font-size: 2rem; opacity: 0.3; margin-bottom: 0.75rem; }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-logo">RESERVECTRL</div>
+  <div class="loading-tagline">Guest Flow · Occupancy Forecast</div>
+  <div class="loading-bar-track"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+  <div class="loading-status" id="loading-status">STANDBY...</div>
+  <div class="loading-dots"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="app-shell">
+  <aside id="app-sidebar" class="app-sidebar"></aside>
+  <div class="app-content-wrapper">
+    <header id="app-header" class="app-header"></header>
+
+    <main class="app-main">
+
+      <div class="page-header">
+        <div class="page-title-block">
+          <h1 class="page-title">Guest Flow</h1>
+          <p class="page-subtitle">Daily active guests from today forward</p>
+        </div>
+      </div>
+
+      <div class="gf-card">
+        <div class="gf-card-head">
+          <span class="gf-card-title">Guests In House · Daily</span>
+          <div class="gf-legend">
+            <span class="gf-legend-item"><span class="gf-leg-line guests"></span>Guests in house</span>
+            <span class="gf-legend-item"><span class="gf-leg-line avg"></span>Avg · next 90 days</span>
+            <span class="gf-legend-item"><span class="gf-leg-line target"></span>Target · 40 pkg/mo</span>
+            <span class="gf-legend-item"><span class="gf-leg-line cap"></span>Max capacity · 23 beds</span>
+          </div>
+        </div>
+        <div class="gf-chart-wrap" id="gf-chart-wrap">
+          <canvas id="gf-canvas"></canvas>
+          <div class="gf-guide" id="gf-guide"></div>
+          <div class="gf-tooltip" id="gf-tooltip">
+            <div class="gf-tt-date" id="gf-tt-date">—</div>
+            <div class="gf-tt-val"><span id="gf-tt-val">—</span> <span class="u">guests</span></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+<script src="js/google-sheets.js"></script>
+<script src="js/app.js"></script>
+<script src="js/guest-flow.js"></script>
+
+</body>
+</html>

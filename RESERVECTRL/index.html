@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESERVECTRL — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <script>(function(){var t=localStorage.getItem('reservectrl_theme_v1')||'scandi';document.documentElement.setAttribute('data-theme',t);}());</script>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* ── Marketing / ADS section ────────────────────────── */
+    .ads-section-label {
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .ads-stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);   /* 2 cards — spacing redistributed */
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    @media (max-width: 768px) { .ads-stats-row { grid-template-columns: 1fr; gap: 0.75rem; } }
+
+    /* ROAS secondary value inside the Cost-per-Guest card */
+    .ads-roas-sub {
+      color: var(--success) !important;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 8px rgba(0,255,136,0.45);
+    }
+    .ads-roas-sub span { color: var(--success); }
+
+    /* ── Monthly summary table ──────────────────────────── */
+    .monthly-table-wrap {
+      background: var(--bg-panel);
+      border: 1px solid rgba(125,249,255,0.07);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      animation: fade-in-up 0.4s ease 0.1s forwards;
+      opacity: 0;
+    }
+
+    .monthly-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .monthly-table thead tr {
+      background: rgba(125,249,255,0.04);
+      border-bottom: 1px solid rgba(125,249,255,0.1);
+    }
+
+    .monthly-table th {
+      padding: 0.9rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .monthly-table th:not(:first-child) { text-align: right; }
+
+    .monthly-table td {
+      padding: 0.85rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      border-bottom: 1px solid rgba(125,249,255,0.04);
+      white-space: nowrap;
+    }
+
+    .monthly-table tbody tr:last-child td { border-bottom: none; }
+    .monthly-table tbody tr:hover { background: rgba(125,249,255,0.02); }
+
+    .month-cell  { color: var(--text-muted); letter-spacing: 0.06em; }
+    .month-now   { color: var(--accent-primary) !important; font-weight: bold;
+                   text-shadow: 0 0 10px rgba(125,249,255,0.4); }
+    .num-cell    { text-align: right; color: var(--text-primary); }
+    .cur-cell    { text-align: right; color: var(--text-primary); }
+    .cell-dep    { color: var(--accent-secondary) !important; }
+    .cell-warn   { color: var(--warning)           !important; }
+    .cell-ok     { color: var(--success)           !important; }
+
+    .row-current { background: rgba(125,249,255,0.04) !important;
+                   border-left: 2px solid var(--accent-primary); }
+    .row-empty td { opacity: 0.35; }
+
+    .row-total {
+      border-top: 1px solid rgba(125,249,255,0.15) !important;
+      background: rgba(125,249,255,0.03) !important;
+    }
+    .row-total td {
+      font-weight: bold; color: var(--text-primary) !important;
+      opacity: 1 !important; border-bottom: none !important;
+    }
+    .row-total .month-cell {
+      color: var(--accent-primary) !important;
+      font-family: var(--font-display) !important;
+      font-size: 0.72rem !important; letter-spacing: 0.12em;
+    }
+
+    /* ── Month selector buttons ─────────────────────────── */
+    .month-selector-section {
+      margin-top: 1.75rem;
+      animation: fade-in-up 0.4s ease 0.2s forwards;
+      opacity: 0;
+    }
+
+    .month-selector-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .month-btns-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .month-btn {
+      position: relative;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid rgba(125,249,255,0.14);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .month-btn:hover:not(.no-data) {
+      border-color: rgba(125,249,255,0.35);
+      color: var(--text-primary);
+      background: rgba(125,249,255,0.04);
+    }
+
+    .month-btn.active {
+      background: rgba(125,249,255,0.1);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      box-shadow: 0 0 14px rgba(125,249,255,0.18);
+    }
+
+    .month-btn.current-mon::after {
+      content: '';
+      position: absolute;
+      bottom: 3px; left: 50%;
+      transform: translateX(-50%);
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      box-shadow: 0 0 5px var(--accent-primary);
+    }
+
+    .month-btn.no-data {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    /* Booking count badge */
+    .mbtn-count {
+      display: inline-block;
+      margin-left: 0.35rem;
+      background: rgba(125,249,255,0.15);
+      border-radius: 8px;
+      font-size: 0.55rem;
+      padding: 0 5px;
+      line-height: 1.6;
+      vertical-align: middle;
+    }
+    .month-btn.active .mbtn-count {
+      background: rgba(125,249,255,0.25);
+    }
+
+    /* ── Detail panel ────────────────────────────────────── */
+    .month-detail-panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(125,249,255,0.07);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 0.75rem;
+      animation: fade-in-up 0.4s ease 0.25s forwards;
+      opacity: 0;
+    }
+
+    .detail-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid rgba(125,249,255,0.06);
+    }
+
+    .detail-panel-title {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+
+    #month-detail-body { overflow-x: auto; }
+
+    /* Table inside body inherits global th/td styles */
+
+    /* ── Reservation flow row states (per-month detail table) ── */
+    #month-detail-body tbody tr { transition: background 0.15s ease; }
+
+    /* UPCOMING — cyan/green glow on the left, slightly brighter row */
+    #month-detail-body tbody tr.flow-upcoming td {
+      background: rgba(0,255,136,0.045);
+    }
+    #month-detail-body tbody tr.flow-upcoming td:first-child {
+      box-shadow: inset 3px 0 0 var(--success);
+    }
+
+    /* IN HOUSE — blue/cyan glow */
+    #month-detail-body tbody tr.flow-inhouse td {
+      background: rgba(125,249,255,0.06);
+    }
+    #month-detail-body tbody tr.flow-inhouse td:first-child {
+      box-shadow: inset 3px 0 0 var(--accent-primary);
+    }
+
+    /* COMPLETED — muted */
+    #month-detail-body tbody tr.flow-completed td { opacity: 0.62; }
+
+    /* hover still works — brighten regardless of state */
+    #month-detail-body tbody tr:hover td { background: rgba(125,249,255,0.09); }
+
+    /* Status badge near guest name */
+    .flow-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      letter-spacing: 0.1em;
+      padding: 0.1rem 0.36rem;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      vertical-align: middle;
+      margin-left: 0.3rem;
+      white-space: nowrap;
+    }
+    .flow-badge.upcoming {
+      color: var(--success);
+      background: rgba(0,255,136,0.1);
+      border-color: rgba(0,255,136,0.35);
+      box-shadow: 0 0 7px rgba(0,255,136,0.18);
+    }
+    .flow-badge.inhouse {
+      color: var(--accent-primary);
+      background: rgba(125,249,255,0.1);
+      border-color: rgba(125,249,255,0.35);
+      box-shadow: 0 0 7px rgba(125,249,255,0.18);
+    }
+    .flow-badge.completed {
+      color: var(--text-muted);
+      background: rgba(148,163,184,0.08);
+      border-color: rgba(148,163,184,0.2);
+    }
+    .flow-completed .flow-name { color: var(--text-muted); }
+
+    /* ── Year nav + stat cards ───────────────────────────── */
+    .year-nav {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .year-label {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--accent-primary);
+      letter-spacing: 0.15em;
+      min-width: 60px;
+      text-align: center;
+      text-shadow: var(--glow-primary);
+    }
+    .ms-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Outstanding Balance — the "balanced card" — visually distinct */
+    .card-balance {
+      border-color: rgba(255,77,109,0.25) !important;
+      background: linear-gradient(135deg, rgba(17,24,39,1) 0%, rgba(255,77,109,0.04) 100%) !important;
+    }
+    .card-balance::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,77,109,0.5), transparent);
+    }
+    .card-balance .stat-sub { color: var(--danger) !important; }
+    [data-theme="scandi"] .card-balance {
+      background: linear-gradient(135deg, #FFFFFF 0%, rgba(239,68,68,0.04) 100%) !important;
+      border-color: rgba(239,68,68,0.2) !important;
+    }
+    [data-theme="scandi"] .card-balance::before {
+      background: linear-gradient(90deg, transparent, rgba(239,68,68,0.3), transparent);
+    }
+
+    @media (max-width: 1100px) { .ms-stats-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width:  768px) { .ms-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width:  480px) { .ms-stats-grid { grid-template-columns: repeat(2, 1fr); font-size: 0.8rem; } }
+
+    /* Month buttons: horizontal scroll on mobile */
+    @media (max-width: 768px) {
+      .month-btns-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
+      .month-btn { flex-shrink: 0; }
+      .calendar-controls { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .year-nav { align-self: flex-end; }
+      /* Detail table: horizontal scroll */
+      #month-detail-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
+
+
+  </style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loading-logo">RESERVECTRL</div>
+  <div class="loading-tagline">Mission Control · Reservation Management</div>
+  <div class="loading-bar-track">
+    <div class="loading-bar-fill" id="loading-bar-fill"></div>
+  </div>
+  <div class="loading-status" id="loading-status">STANDBY...</div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="app-shell">
+  <aside id="app-sidebar" class="app-sidebar"></aside>
+  <div class="app-content-wrapper">
+    <header id="app-header" class="app-header"></header>
+
+    <main class="app-main">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-title-block">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Monthly overview · bookings, guests and revenue by check-in month</p>
+        </div>
+        <div class="year-nav">
+          <button id="btn-prev-year" class="btn btn-ghost btn-icon" title="Previous year">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 4l-6 6 6 6"/></svg>
+          </button>
+          <div class="year-label" id="year-label">—</div>
+          <button id="btn-next-year" class="btn btn-ghost btn-icon" title="Next year">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Year Stat Cards — 6 cards matching Google Sheet columns -->
+      <div class="ms-stats-grid">
+
+        <!-- 1. total_booking -->
+        <div class="stat-card" style="animation-delay:0.05s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>Bookings</div>
+            <div class="stat-icon-wrap cyan">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="18" height="14" rx="1"/>
+                <path d="M1 8h18M6 3v14M13 3v14"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="ms-bookings">—</div>
+          <div class="stat-sub">This year</div>
+        </div>
+
+        <!-- 2. total_guests -->
+        <div class="stat-card" style="animation-delay:0.08s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>Guests</div>
+            <div class="stat-icon-wrap blue">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="6" r="3"/>
+                <path d="M2 18c0-3.31 2.69-6 6-6"/>
+                <circle cx="15" cy="8" r="2.5"/>
+                <path d="M12 18c0-2.76 2.24-5 5-5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="ms-guests">—</div>
+          <div class="stat-sub">This year</div>
+        </div>
+
+        <!-- 3. total_price -->
+        <div class="stat-card" style="animation-delay:0.11s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>Price</div>
+            <div class="stat-icon-wrap green">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3v14M13.5 6.5H8.25A2.25 2.25 0 006 8.75c0 1.24 1.01 2.25 2.25 2.25h3.5A2.25 2.25 0 0114 13.25 2.25 2.25 0 0111.75 15.5H6.5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix">€</span><span id="ms-revenue">—</span></div>
+          <div class="stat-sub">All bookings</div>
+        </div>
+
+        <!-- 4. total_deposit -->
+        <div class="stat-card" style="animation-delay:0.14s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>Deposit</div>
+            <div class="stat-icon-wrap blue">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10h14M3 6h14M3 14h8"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="ms-deposit-val" style="font-size:1.6rem">—</div>
+          <div class="stat-sub">Collected</div>
+        </div>
+
+        <!-- 5. total_topay — remaining balance across ALL bookings -->
+        <div class="stat-card" style="animation-delay:0.17s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>To Pay</div>
+            <div class="stat-icon-wrap yellow">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3v14M13.5 6.5H8.25A2.25 2.25 0 006 8.75c0 1.24 1.01 2.25 2.25 2.25h3.5A2.25 2.25 0 0114 13.25 2.25 2.25 0 0111.75 15.5H6.5"/>
+                <circle cx="15" cy="5" r="4" fill="rgba(255,183,3,0.2)" stroke="var(--warning)"/>
+                <path d="M14 5h2M15 4v2" stroke-width="1.2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix">€</span><span id="ms-alltopay">—</span></div>
+          <div class="stat-sub warn">All remaining</div>
+        </div>
+
+        <!-- 6. Outstanding Balance — upcoming reservations only (the "balanced card") -->
+        <div class="stat-card card-balance" style="animation-delay:0.20s">
+          <div class="stat-card-top">
+            <div class="stat-label">Outstanding<br>Balance</div>
+            <div class="stat-icon-wrap red">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10" cy="10" r="8"/>
+                <path d="M10 6v5l3 3"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix" style="color:var(--danger)">€</span><span id="ms-topay">—</span></div>
+          <div class="stat-sub">Upcoming</div>
+        </div>
+
+      </div>
+
+      <!-- ── Marketing Performance ──────────────────────── -->
+      <div class="hud-line-h" style="margin:0.5rem 0 1rem"></div>
+      <div class="ads-section-label">Marketing Performance · Ad Spend</div>
+      <div class="ads-stats-row">
+
+        <div class="stat-card ads-card" style="animation-delay:0.05s">
+          <div class="stat-card-top">
+            <div class="stat-label">Total<br>Ad Spend</div>
+            <div class="stat-icon-wrap red">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h16l-2 9H4L2 3zM4 12l-1 5h14l-1-5M10 7v3M7 7v2M13 7v2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix" style="color:var(--danger)">€</span><span id="ads-total-spend">—</span></div>
+          <div class="stat-sub" id="ads-campaigns-sub">— campaigns</div>
+        </div>
+
+        <!-- Combined efficiency card: Cost per Guest (main) + ROAS (secondary) -->
+        <div class="stat-card ads-card" style="animation-delay:0.10s">
+          <div class="stat-card-top">
+            <div class="stat-label">Cost<br>per Guest</div>
+            <div class="stat-icon-wrap yellow">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="6" r="3"/><path d="M2 18c0-3.31 2.69-6 6-6"/>
+                <path d="M14 10l4 4M18 10l-4 4" stroke-width="1.5"/>
+                <circle cx="16" cy="12" r="1" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value"><span class="stat-prefix" style="color:var(--warning)">€</span><span id="ads-cost-guest">—</span></div>
+          <div class="stat-sub ads-roas-sub">ROAS: <span id="ads-roas">—</span></div>
+        </div>
+
+      </div>
+      <div class="hud-line-h" style="margin:0.5rem 0 1.25rem"></div>
+
+      <!-- Monthly Summary Table -->
+      <div class="monthly-table-wrap">
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+        <table class="monthly-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;min-width:110px">Month</th>
+              <th>Total Bookings</th>
+              <th>Total Guests</th>
+              <th>Total Price</th>
+              <th>Total Deposit</th>
+              <th>Total to Pay</th>
+            </tr>
+          </thead>
+          <tbody id="monthly-tbody">
+            <tr>
+              <td colspan="6" style="text-align:center;color:var(--text-muted);padding:3rem">
+                Loading...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      <!-- ─────────────────────────────────────────────────────────
+           RESERVATION DETAIL BY MONTH
+           ─────────────────────────────────────────────────────── -->
+      <div class="month-selector-section">
+        <div class="month-selector-label">View reservations by month</div>
+        <div id="month-btns" class="month-btns-row">
+          <!-- Populated by dashboard.js -->
+        </div>
+      </div>
+
+      <div class="month-detail-panel">
+        <div class="detail-panel-header">
+          <h2 class="detail-panel-title" id="detail-month-title">—</h2>
+          <span class="panel-meta" id="detail-count"></span>
+        </div>
+        <div id="month-detail-body">
+          <div style="text-align:center;color:var(--text-muted);padding:3rem;font-family:var(--font-mono);font-size:0.75rem">
+            Select a month above
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+<script src="js/google-sheets.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>
